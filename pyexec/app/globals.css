@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* ─── CSS custom properties (design tokens) ──────────────────────────────── */
+:root {
+  --font-inter: 'Inter', system-ui, sans-serif;
+  --bg-base: #080c14;
+  --bg-surface: #0d1117;
+  --bg-elevated: #161b22;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(255, 255, 255, 0.10);
+  --text-primary: #f0f6fc;
+  --text-secondary: rgba(240, 246, 252, 0.6);
+  --text-muted: rgba(240, 246, 252, 0.3);
+  --accent-violet: #7c3aed;
+  --accent-indigo: #4f46e5;
+  --accent-emerald: #10b981;
+  --accent-yellow: #f59e0b;
+  --accent-red: #ef4444;
+  --accent-orange: #f97316;
+}
+
+/* ─── Reset & base ───────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-inter);
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure the Next.js root div fills the viewport */
+#__next,
+[data-nextjs-root] {
+  height: 100%;
+}
+
+/* ─── Scrollbars ─────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ─── Selection ──────────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(124, 58, 237, 0.4);
+  color: #fff;
+}
+
+/* ─── Subtle noise texture overlay on background ─────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── Monaco Editor overrides ────────────────────────────────────────────── */
+.monaco-editor .margin {
+  background: transparent !important;
+}
+
+.monaco-editor-background {
+  background: #1e1e1e !important;
+}
+
+/* ─── Keyframe animations ────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.3s ease-out forwards;
+}
+
+/* ─── Utility: hide scrollbar but keep scroll functionality ──────────────── */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Responsive: stack vertically on narrow viewports ──────────────────── */
+@media (max-width: 768px) {
+  body,
+  html {
+    overflow: auto;
+  }
+
+  /* The main grid becomes a vertical stack */
+  main .grid {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: 480px 1fr;
+    overflow: auto;
+  }
+}

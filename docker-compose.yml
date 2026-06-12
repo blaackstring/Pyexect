@@ -1,0 +1,66 @@
+services:
+  # ─────────────────────────────────────────────────────────────────
+  #  Redis — queue & optional cache
+  #  Host port 6380 avoids conflict with any existing Redis on 6379
+  # ─────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: sandbox-redis
+    restart: unless-stopped
+    ports:
+      - '6380:6379'
+    command: redis-server --save "" --loglevel warning
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ─────────────────────────────────────────────────────────────────
+  #  NestJS Backend
+  # ─────────────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sandbox-backend
+    restart: unless-stopped
+    ports:
+      - '3001:3001'
+    env_file:
+      - ./backend/.env
+    environment:
+      - FRONTEND_URL=http://localhost:3000
+      # Inside the compose network Redis is reachable on its internal port 6379
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      # Mount Docker socket so the backend can manage sandbox containers
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:3001/health || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ─────────────────────────────────────────────────────────────────
+  #  Next.js Frontend
+  # ─────────────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./pyexec
+      dockerfile: Dockerfile
+    container_name: sandbox-frontend
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    env_file:
+      - ./pyexec/.env.local
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:3001
+    depends_on:
+      backend:
+        condition: service_healthy
